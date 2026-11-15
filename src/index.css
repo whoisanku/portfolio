@@ -245,7 +245,7 @@ body {
   --tw-prose-td-borders: var(--line);
   /* Handwriting is small for its size and thin-stroked: set it larger. */
   font-family: "Ankit Hand", var(--font-sans);
-  font-size: 1.3em;
+  font-size: 1.15em;
   line-height: 1.6;
 }
 

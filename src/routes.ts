@@ -6,7 +6,19 @@ import { prefetchRouteData } from "./lib/queries";
  * split out and loaded on demand. Everything else is small enough to ship
  * with the first bundle and navigate without a network hop.
  */
-export const loadBlogPostPage = () => import("./pages/BlogPostPage");
+export const loadBlogPostPage = () => {
+  warmBlogFont();
+  return import("./pages/BlogPostPage");
+};
+
+/**
+ * Post bodies are set in Ankit Hand, which the browser would only fetch once
+ * the text is on screen: the post would paint in the fallback sans and then
+ * jump to the handwriting. Fetch it alongside the page code instead.
+ */
+function warmBlogFont() {
+  document.fonts?.load('1em "Ankit Hand"').catch(() => {});
+}
 export const BlogPostPage = lazy(loadBlogPostPage);
 
 /** Start loading a route's code and data ahead of the click. */
