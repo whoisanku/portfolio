@@ -12,10 +12,12 @@
 @import "@fontsource/spline-sans-mono/latin-500.css";
 @import "@fontsource/caveat/latin-500.css";
 
-/* Ankit Hand: the owner's own handwriting, used for blog body text. */
+/* Ankit Hand: the owner's own handwriting, used for blog body text and the
+   /tools tester. Built by scripts/font/build.py, which also writes the .ttf
+   download in public/fonts. */
 @font-face {
   font-family: "Ankit Hand";
-  src: url("./assets/fonts/AnkitHand-Regular.ttf") format("truetype");
+  src: url("./assets/fonts/AnkitHand-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

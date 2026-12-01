@@ -10,7 +10,7 @@ const SITE_TITLE = "Ankit Bhandari";
  */
 const FontCard = ({ font }: { font: FontTool }) => {
   const [text, setText] = useState(font.sample);
-  const [size, setSize] = useState(40);
+  const [size, setSize] = useState(20);
   const testerRef = useRef<HTMLTextAreaElement>(null);
   const testerId = useId();
   const sizeId = useId();
@@ -31,9 +31,16 @@ const FontCard = ({ font }: { font: FontTool }) => {
 
   return (
     <article className="overflow-hidden rounded-xl border border-line bg-raise/45">
-      <div className="px-5 pt-5">
+      <div className="flex items-center justify-between gap-4 px-5 pt-5">
         <h2 className="font-display text-[22px] leading-[1.2] font-medium text-ink">{font.name}</h2>
-        <p className="mt-1 text-ink-2">{font.description}</p>
+        <a
+          href={font.href}
+          download
+          className="pressable inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium whitespace-nowrap text-paper hover:opacity-90"
+        >
+          <ArrowDownToLine size={15} />
+          Download .{font.format}
+        </a>
       </div>
 
       <label htmlFor={testerId} className="sr-only">
@@ -50,12 +57,12 @@ const FontCard = ({ font }: { font: FontTool }) => {
         style={{ fontFamily: `"${font.family}", var(--font-sans)`, fontSize: size }}
       />
 
-      <div className="flex items-center gap-3 px-5 pb-4 text-[13px] text-ink-3">
+      <div className="flex items-center gap-3 px-5 pb-5 text-[13px] text-ink-3">
         <label htmlFor={sizeId}>Size</label>
         <input
           id={sizeId}
           type="range"
-          min={20}
+          min={14}
           max={72}
           value={size}
           onChange={(e) => setSize(Number(e.target.value))}
@@ -63,29 +70,6 @@ const FontCard = ({ font }: { font: FontTool }) => {
         />
         <span className="font-mono text-[12px] tabular-nums">{size}px</span>
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-line bg-paper px-5 py-3.5">
-        <p className="font-mono text-[12px] text-ink-3">
-          {font.format} · {font.size.toLowerCase()} · {font.characters} characters ·{" "}
-          <a
-            href={font.license.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline decoration-line underline-offset-4 transition-colors hover:text-accent"
-          >
-            {font.license.name.toLowerCase()}
-          </a>
-        </p>
-        <a
-          href={font.href}
-          download
-          className="pressable inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium whitespace-nowrap text-paper hover:opacity-90"
-        >
-          <ArrowDownToLine size={15} />
-          Download .{font.format}
-        </a>
-      </div>
-      <p className="bg-paper px-5 pb-4 text-[13.5px] text-ink-2">{font.coverage}</p>
     </article>
   );
 };
