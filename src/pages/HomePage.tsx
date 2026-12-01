@@ -1,71 +1,12 @@
 import { useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { useReducedMotion } from "motion/react";
-import * as m from "motion/react-m";
 import DidYouKnow from "../components/DidYouKnow";
 import Lightbox, { type Gallery } from "../components/Lightbox";
 import OwnerAvatar from "../components/OwnerAvatar";
-import { ProjectRow, type OpenShots } from "../components/ProjectRow";
+import { ProjectRow } from "../components/ProjectRow";
 import ScienceAccounts from "../components/ScienceAccounts";
 import { pressMentions } from "../data/press";
-import { projects, type Project, type Shot } from "../data/projects";
+import { projects, type Shot } from "../data/projects";
 import { usePlayWhenVisible } from "../lib/usePlayWhenVisible";
-
-/** Projects shown up front; the rest wait under the fold. */
-const FEATURED_COUNT = 3;
-const featuredProjects = projects.slice(0, FEATURED_COUNT);
-const foldedProjects = projects.slice(FEATURED_COUNT);
-/** How much of the fold shows while closed: the gap between rows plus the top of the next one. */
-const FOLD_PEEK = 96;
-
-/**
- * The projects past the first three, folded away. The next row peeks out
- * and dissolves into the paper; the pill in the wavy rule, or a click on the
- * peek itself, lets the rest down.
- */
-const FoldedProjects = ({ projects, onOpen }: { projects: Project[]; onOpen: OpenShots }) => {
-  const [open, setOpen] = useState(false);
-  const reduce = useReducedMotion();
-  return (
-    <>
-      <m.div
-        id="folded-projects"
-        className="project-fold"
-        data-open={open || undefined}
-        initial={false}
-        animate={{ height: open ? "auto" : FOLD_PEEK }}
-        transition={reduce ? { duration: 0 } : { duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        onClick={open ? undefined : () => setOpen(true)}
-      >
-        {/* Folded rows stay out of the tab order and the accessibility tree,
-            and clicks on the peek fall through to the fold */}
-        <div className="flex flex-col pt-11" inert={!open}>
-          {projects.map((project) => (
-            <ProjectRow key={project.title} project={project} onOpen={onOpen} />
-          ))}
-        </div>
-      </m.div>
-      <button
-        type="button"
-        className="project-fold-toggle"
-        aria-expanded={open}
-        aria-controls="folded-projects"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span className="project-fold-wave" aria-hidden="true" />
-        <span className="project-fold-pill pressable">
-          {open ? "show less" : `show ${projects.length} more`}
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={`transition-transform duration-300 ease-out ${open ? "rotate-180" : ""}`}
-          />
-        </span>
-        <span className="project-fold-wave" aria-hidden="true" />
-      </button>
-    </>
-  );
-};
 
 const HomePage = () => {
   const [gallery, setGallery] = useState<Gallery | null>(null);
@@ -97,12 +38,11 @@ const HomePage = () => {
           {/* Wide screens: the note hangs in the gutter, level with the first row */}
           <DidYouKnow placement="margin" />
           <div className="flex flex-col">
-            {featuredProjects.map((project, idx) => (
+            {projects.map((project, idx) => (
               <ProjectRow key={project.title} project={project} eager={idx === 0} onOpen={openShots} />
             ))}
           </div>
         </div>
-        {foldedProjects.length > 0 && <FoldedProjects projects={foldedProjects} onOpen={openShots} />}
         {/* Narrow screens: the note follows the project list */}
         <DidYouKnow placement="inline" />
       </section>

@@ -55,11 +55,4 @@ export const projects: Project[] = [
     url: "https://thesluice.xyz",
     screenshotStack: stack("sluice"),
   },
-  {
-    title: "LensPool",
-    description:
-      "Marketplace for Lens Protocol usernames with listings, offers, wallet flows and on-chain ownership details.",
-    url: "https://github.com/Aryog/lenspool",
-    screenshotStack: stack("lenspool"),
-  },
 ];
