@@ -342,6 +342,35 @@ body {
   content: none;
 }
 
+/* ─── Tools page: a font's type tester ───
+   A bare textarea that reads as the specimen itself; its height follows
+   the text (set from ToolsPage). */
+.tool-tester {
+  display: block;
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  padding: 22px 20px 14px;
+  color: var(--ink);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  outline: none;
+  transition: background-color 200ms ease;
+}
+
+.tool-tester:focus-visible {
+  background: color-mix(in oklab, var(--accent-ink) 5%, transparent);
+}
+
+.tool-size {
+  flex: 1;
+  max-width: 220px;
+  accent-color: var(--accent-ink);
+  cursor: pointer;
+}
+
 /* ─── Wavy rule (snake hairline, same motif as the nav underline) ───
    Shape comes from a repeating SVG mask, color from the background so it
    follows the theme tokens. */

@@ -1,4 +1,4 @@
-import { Download, Loader2, Lock, LockOpen, LogOut } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, FileText, Loader2, Lock, LockOpen, LogOut, Shapes } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -13,6 +13,7 @@ import {
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import blueskyLogo from "../assets/bsky.svg";
 import { preloadAuthRuntime, useAuth } from "../auth/AuthContext";
+import { ankitHand } from "../data/tools";
 import { OWNER_HANDLE } from "../lib/config";
 import { glide, prefersReducedMotion, type Glide } from "../lib/glide";
 import { readString, writeString } from "../lib/storage";
@@ -36,7 +37,9 @@ import * as m from "motion/react-m";
 const loadAdminModal = () => import("./AdminModal");
 const AdminModal = lazy(loadAdminModal);
 
-const RESUME_TIP_KEY = "resume-tip-seen";
+/** A new key: the old tip pointed at a download icon that is now this menu. */
+const TOOLS_TIP_KEY = "tools-tip-seen";
+const RESUME_URL = "/resume/Ankit Bhandari Resume.pdf.pdf";
 
 /**
  * The history entry this page load started on (React Router keeps its key in
@@ -187,7 +190,7 @@ const TopNav = () => {
   const SVG_H = 8;
 
   return (
-    <nav ref={navRef} className="relative flex items-center gap-4 min-[385px]:gap-5 sm:gap-6" aria-label="Primary">
+    <nav ref={navRef} className="relative flex items-center gap-3 min-[400px]:gap-5 sm:gap-6" aria-label="Primary">
       {navItems.map((item, i) => {
         const active = i === activeIndex;
         return (
@@ -508,15 +511,109 @@ const AdminModalFallback = () => (
   </div>
 );
 
+/**
+ * The resume and the things I've made for others, behind one icon. A 360px
+ * phone's top bar has room for three icons, not four, and the tools will
+ * grow. The first-visit tip points here.
+ */
+const ToolsMenu = ({ showTip, onDismissTip }: { showTip: boolean; onDismissTip: () => void }) => {
+  const prefersReduced = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  // Close on a press anywhere else (mouse or touch) or on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const close = () => setOpen(false);
+  const item =
+    "pressable flex items-center gap-2.5 rounded-lg px-3 py-2 text-left font-mono text-[12px] text-ink-3 transition-colors hover:bg-raise hover:text-ink";
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => {
+          onDismissTip();
+          setOpen((v) => !v);
+        }}
+        className={`pressable flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 hover:bg-raise hover:text-ink -translate-y-1 ${open ? "bg-raise text-ink" : "text-ink-3"}`}
+        aria-label="Resume and tools"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+      >
+        <Shapes size={15} />
+      </button>
+
+      {open && (
+        <DropdownShell width={208}>
+          <div id={menuId} className="flex flex-col p-1.5">
+            <a href={RESUME_URL} download onClick={close} className={item}>
+              <FileText size={13} /> resume
+              <span className="ml-auto text-[11px] text-ink-3">pdf</span>
+            </a>
+            <a href={ankitHand.href} download onClick={close} className={item}>
+              <ArrowDownToLine size={13} /> ankit hand font
+              <span className="ml-auto text-[11px] text-ink-3">{ankitHand.format}</span>
+            </a>
+            <div className="mx-1 my-1 h-px bg-line" />
+            <Link to="/tools" onClick={close} className={item}>
+              <ArrowRight size={13} /> all tools
+            </Link>
+          </div>
+        </DropdownShell>
+      )}
+
+      <AnimatePresence>
+        {/* A whole `transform` (not y/scale) lets Motion hand the
+            animation to the compositor */}
+        {showTip && !open && (
+          <m.div
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, transform: "translateY(-6px) scale(0.96)" }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, transform: "translateY(0px) scale(1)" }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, transform: "translateY(-4px) scale(0.96)" }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute right-0 top-full mt-3 cursor-pointer"
+            style={{ zIndex: 50, transformOrigin: "top right" }}
+            onClick={onDismissTip}
+          >
+            {/* Same bubble as the lock menu: caret near the right edge, pointing up
+                at this icon, while the body extends left so the lock's login
+                dialog never overlaps it. */}
+            <DropdownShell width={208} className="">
+              <p className="px-4 py-3.5 font-mono text-[11px] leading-relaxed text-ink-3">
+                My resume and the free tools I&rsquo;ve made are in here.
+              </p>
+            </DropdownShell>
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 const Layout = () => {
   const { pathname, key } = useLocation();
-  const prefersReduced = useReducedMotion();
   const { status, modalOpen } = useAuth();
-  const [showResumeTip, setShowResumeTip] = useState(false);
+  const [showToolsTip, setShowToolsTip] = useState(false);
 
   useEffect(() => {
-    if (!readString(RESUME_TIP_KEY)) {
-      const t = setTimeout(() => setShowResumeTip(true), 900);
+    if (!readString(TOOLS_TIP_KEY)) {
+      const t = setTimeout(() => setShowToolsTip(true), 900);
       return () => clearTimeout(t);
     }
   }, []);
@@ -526,9 +623,9 @@ const Layout = () => {
     if (status === "signed-in") return whenIdle(() => void loadAdminModal());
   }, [status]);
 
-  const dismissResumeTip = () => {
-    writeString(RESUME_TIP_KEY, "1");
-    setShowResumeTip(false);
+  const dismissToolsTip = () => {
+    writeString(TOOLS_TIP_KEY, "1");
+    setShowToolsTip(false);
   };
 
   return (
@@ -553,45 +650,11 @@ const Layout = () => {
         ) : (
           <div className="h-9 w-9" />
         )}
-        <div className="flex items-center gap-3 min-[385px]:gap-6 sm:gap-10">
+        <div className="flex items-center gap-3 min-[400px]:gap-6 sm:gap-10">
           <TopNav />
-          <div className="flex items-center min-[385px]:gap-1">
+          <div className="flex items-center min-[400px]:gap-1">
             <ThemeToggle />
-            <div className="relative">
-              <a
-                href="/resume/Ankit Bhandari Resume.pdf.pdf"
-                download
-                onClick={dismissResumeTip}
-                className="pressable flex h-8 w-8 items-center justify-center rounded-full text-ink-3 transition-colors duration-200 hover:bg-raise hover:text-ink -translate-y-1"
-                aria-label="Download resume"
-              >
-                <Download size={15} />
-              </a>
-              <AnimatePresence>
-                {/* A whole `transform` (not y/scale) lets Motion hand the
-                    animation to the compositor */}
-                {showResumeTip && (
-                  <m.div
-                    initial={prefersReduced ? { opacity: 0 } : { opacity: 0, transform: "translateY(-6px) scale(0.96)" }}
-                    animate={prefersReduced ? { opacity: 1 } : { opacity: 1, transform: "translateY(0px) scale(1)" }}
-                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, transform: "translateY(-4px) scale(0.96)" }}
-                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute right-0 top-full mt-3 cursor-pointer"
-                    style={{ zIndex: 50, transformOrigin: "top right" }}
-                    onClick={dismissResumeTip}
-                  >
-                    {/* Same bubble as the lock menu: caret near the right edge, pointing up
-                        at the download icon, while the body extends left so the lock's
-                        login dialog never overlaps it. */}
-                    <DropdownShell width={208} className="">
-                      <p className="px-4 py-3.5 font-mono text-[11px] leading-relaxed text-ink-3">
-                        Download my resume as a PDF from here.
-                      </p>
-                    </DropdownShell>
-                  </m.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <ToolsMenu showTip={showToolsTip} onDismissTip={dismissToolsTip} />
             <AdminLock />
           </div>
         </div>

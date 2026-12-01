@@ -11,6 +11,7 @@ import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OAuthCallback from "./pages/OAuthCallback";
 import PostsPage from "./pages/PostsPage";
+import ToolsPage from "./pages/ToolsPage";
 import { BlogPostPage } from "./routes";
 
 /**
@@ -38,6 +39,7 @@ const App = () => (
                   <Route path="/blog" element={<BlogListPage />} />
                   <Route path="/blog/:rkey" element={<BlogPostPage />} />
                   <Route path="/posts" element={<PostsPage />} />
+                  <Route path="/tools" element={<ToolsPage />} />
                   {/* legacy path */}
                   <Route path="/post" element={<PostsPage />} />
                   <Route path="/oauth/callback" element={<OAuthCallback />} />
