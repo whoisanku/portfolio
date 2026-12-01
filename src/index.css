@@ -227,8 +227,7 @@ body {
 
 /* Markdown body — typography plugin mapped onto theme tokens */
 .blog-prose {
-  /* A shade darker than ink-2: the hand's strokes are thin. */
-  --tw-prose-body: color-mix(in oklch, var(--ink) 25%, var(--ink-2));
+  --tw-prose-body: var(--ink-2);
   --tw-prose-headings: var(--ink);
   --tw-prose-lead: var(--ink-2);
   --tw-prose-links: var(--accent-ink);
@@ -244,28 +243,15 @@ body {
   --tw-prose-pre-bg: var(--bg-raise);
   --tw-prose-th-borders: var(--line);
   --tw-prose-td-borders: var(--line);
-  /* Ankit Hand at 16px has the same x-height as the sans at the 15.3px
-     base, so it reads at the same size as the rest of the site. Its own
-     word space is 0.475em, nearly twice a normal one, which scattered the
-     words. A print-sized space (-0.2em) ran them together, since hand
-     letters are irregular; -0.1em keeps each word distinct. */
+  /* Just under the 15.3px base: the hand's letters run wider than the sans. */
   font-family: "Ankit Hand", var(--font-sans);
-  font-size: 16px;
-  line-height: 1.7;
-  word-spacing: -0.1em;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
-/* Thin hand strokes look dim in the dark theme's grey; lift them further. */
+/* Thin hand strokes look dim in the dark theme's grey; lift them a little. */
 :root[data-theme="dark"] .blog-prose {
-  --tw-prose-body: color-mix(in oklch, var(--ink) 50%, var(--ink-2));
-}
-
-.blog-prose > p {
-  margin-block: 1.1em;
-}
-
-.blog-prose > :is(h2, h3, h4) + p {
-  margin-top: 0;
+  --tw-prose-body: color-mix(in oklch, var(--ink-2) 60%, var(--ink));
 }
 
 .blog-prose h1,
@@ -274,22 +260,6 @@ body {
 .blog-prose h4,
 .blog-prose blockquote {
   font-family: var(--font-display);
-}
-
-/* Section heads at the post title's weight, sized down with the body. */
-.blog-prose h2 {
-  font-size: 21px;
-  font-weight: 500;
-}
-
-.blog-prose h3 {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-/* The tightened word spacing is tuned to the handwriting; other faces keep their own. */
-.blog-prose :is(h1, h2, h3, h4, blockquote, code, pre) {
-  word-spacing: normal;
 }
 
 .blog-prose code {
