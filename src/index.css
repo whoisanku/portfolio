@@ -247,12 +247,12 @@ body {
   /* Ankit Hand at 16px has the same x-height as the sans at the 15.3px
      base, so it reads at the same size as the rest of the site. Its own
      word space is 0.475em, nearly twice a normal one, which scattered the
-     words; -0.2em brings it back to about a regular space. */
+     words. A print-sized space (-0.2em) ran them together, since hand
+     letters are irregular; -0.1em keeps each word distinct. */
   font-family: "Ankit Hand", var(--font-sans);
   font-size: 16px;
   line-height: 1.7;
-  word-spacing: -0.2em;
-  letter-spacing: -0.005em;
+  word-spacing: -0.1em;
 }
 
 /* Thin hand strokes look dim in the dark theme's grey; lift them further. */
@@ -287,10 +287,9 @@ body {
   font-weight: 500;
 }
 
-/* The tightened spacing is tuned to the handwriting; other faces keep their own. */
+/* The tightened word spacing is tuned to the handwriting; other faces keep their own. */
 .blog-prose :is(h1, h2, h3, h4, blockquote, code, pre) {
   word-spacing: normal;
-  letter-spacing: normal;
 }
 
 .blog-prose code {
